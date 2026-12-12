@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#174b3b">
+<title>Intercambio familiar 🎄</title>
+<style>
+:root{--pine:#174b3b;--pine2:#0f382d;--red:#b83a43;--gold:#e8c77b;--cream:#fffaf0;--ink:#26352f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:radial-gradient(circle at 10% 10%,#e4f0e4 0 10%,transparent 35%),linear-gradient(135deg,#f7f1e5,#e8efe6);padding:clamp(10px,3vw,24px)}
+main{width:100%;max-width:720px;margin:0 auto;min-width:0}
+.top{text-align:center;margin:10px 0 22px}.top .tree{font-size:38px}.top h1{margin:4px 0;color:var(--pine);font-family:Georgia,serif;font-size:clamp(30px,6vw,44px)}.top p{margin:6px 0;color:#61736a}
+.panel{background:#fffdf8;border:1px solid #e7dfcf;border-radius:22px;padding:22px;box-shadow:0 12px 34px #24453312;margin:16px 0}
+h2{font-size:20px;color:var(--pine);margin:0 0 8px}
+p.help{margin:0 0 16px;color:#66746c;font-size:14px;line-height:1.5}
+label{font-weight:650;font-size:14px;display:block;margin:12px 0 7px}
+input,textarea{width:100%;font:inherit;border:1px solid #d8ddcf;border-radius:12px;padding:12px;background:#fff;color:var(--ink)}
+textarea{min-height:155px;resize:vertical}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 16px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.primary{background:var(--pine);color:white;width:100%;margin-top:14px}.primary:hover{background:var(--pine2)}
+.secondary{background:#f2eadb;color:var(--pine);border:1px solid #e4dac7}.small{padding:9px 12px;font-size:13px}
+.note{font-size:13px;color:#65746b;line-height:1.5}.error{color:#a32732;font-weight:650;margin-top:12px}.success{color:#17613f;font-weight:650;margin-top:12px}
+.hidden{display:none!important}
+.results{display:grid;gap:12px;margin-top:16px}
+.result{border:1px solid #e6dfd0;border-radius:14px;padding:13px;background:#fff;min-width:0}
+.result strong{display:block;color:var(--pine);margin-bottom:7px}
+.result .url{font-size:12px;overflow-wrap:anywhere;color:#63736a;margin:8px 0}
+.reveal{text-align:center;padding:30px 14px}.reveal .gift{font-size:58px}.reveal h2{font-family:Georgia,serif;font-size:26px}
+.recipient{font-size:clamp(28px,7vw,42px);font-weight:800;color:var(--red);margin:12px 0 20px;overflow-wrap:anywhere}
+footer{text-align:center;font-size:12px;color:#748077;margin:20px 0}
+hr{border:0;border-top:1px solid #e9e1d3;margin:20px 0}
+@media(max-width:600px){body{padding:10px 9px}.top{margin:8px 0 14px}.top .tree{font-size:32px}.top h1{font-size:clamp(27px,8vw,36px);line-height:1.12}.top p{font-size:14px}.panel{padding:16px 14px;border-radius:18px;margin:12px 0}h2{font-size:19px}input,textarea{font-size:16px}textarea{min-height:170px}.primary{min-height:48px}.result{padding:12px}.result .url{font-size:11px;line-height:1.45}.result button{width:100%;min-height:42px;margin-top:4px}.reveal{padding:25px 12px}.reveal h2{font-size:23px}.recipient{font-size:clamp(27px,9vw,38px);line-height:1.15}.note{font-size:12px}footer{padding:0 8px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="tree">🎄 ✨ 🎁</div><h1>Intercambio familiar</h1><p>Una sorpresa para compartir en Navidad</p></header>
+
+<section id="organizer" class="panel hidden">
+  <div id="loginBox">
+    <h2>🎅 Acceso del organizador</h2>
+    <p class="help">Inicia sesión para preparar el intercambio familiar. Los demás participantes no necesitan cuenta.</p>
+    <label for="email">Correo electrónico</label>
+    <input id="email" type="email" autocomplete="username" placeholder="tu correo">
+    <label for="password">Contraseña</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña">
+    <button id="login" class="primary">Iniciar sesión</button>
+    <div id="loginError" class="error" role="alert"></div>
+  </div>
+
+  <div id="adminBox" class="hidden">
+    <h2>🎁 Preparar el intercambio</h2>
+    <p class="help">Escribe los nombres, uno por línea. Al sortear, nadie se asignará a sí mismo y cada persona tendrá un destinatario diferente.</p>
+    <p class="note">Sesión iniciada: <span id="adminEmail"></span> · <button id="logout" class="secondary small">Cerrar sesión</button></p>
+    <label for="names">Participantes</label>
+    <textarea id="names" placeholder="Mamá&#10;Papá&#10;Tía&#10;Abuelo&#10;Yo"></textarea>
+    <div class="note">Agrega al menos 2 personas. Evita nombres duplicados.</div>
+    <button id="draw" class="primary">🎲 Hacer el sorteo y crear enlaces</button>
+    <div id="adminError" class="error" role="alert"></div>
+    <div id="output" class="hidden">
+      <hr>
+      <h2>🔐 Enlaces individuales</h2>
+      <p class="help">Copia y envía por WhatsApp a cada persona únicamente el enlace que lleva su nombre.</p>
+      <div id="results" class="results"></div>
+      <p class="note">El sorteo ya quedó guardado. Conserva estos enlaces y no vuelvas a sortear si ya los compartiste.</p>
+    </div>
+  </div>
+</section>
+
+<section id="reveal" class="panel reveal hidden">
+  <div class="gift">🎁</div>
+  <h2>¡Tu persona del intercambio es…!</h2>
+  <div id="recipient" class="recipient">Cargando tu sorpresa…</div>
+  <p class="help">Guarda el secreto y prepara una sorpresa bonita. 🤫</p>
+  <p class="note" id="revealMessage">¡Feliz intercambio familiar! 🎄</p>
+</section>
+
+<section id="invalid" class="panel hidden">
+  <h2>Este enlace no está completo</h2>
+  <p class="help">Pide a quien organiza el intercambio que te reenvíe tu enlace personal.</p>
+</section>
+<footer>Hecho con cariño para una Navidad en familia ❤️</footer>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCTTFXgVjbaYBEvc0u6-tN6Nl5f08l1qZA",
+  authDomain: "intercambio-familiar-cc1ba.firebaseapp.com",
+  projectId: "intercambio-familiar-cc1ba",
+  storageBucket: "intercambio-familiar-cc1ba.firebasestorage.app",
+  messagingSenderId: "86947028501",
+  appId: "1:86947028501:web:0a144d14a1d6e0e79ef81c",
+  measurementId: "G-DX0H0YW9JM"
+};
+const ADMIN_UID = "QUPxT8ToWfhs0Jv5vBNKKaq9vRz2";
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const $ = id => document.getElementById(id);
+
+function randomHex(bytes){
+  const data = new Uint8Array(bytes);
+  crypto.getRandomValues(data);
+  return Array.from(data, b => b.toString(16).padStart(2,"0")).join("");
+}
+function derangement(n){
+  const values = Array.from({length:n},(_,i)=>i);
+  for(let attempt=0;attempt<10000;attempt++){
+    const p=values.slice();
+    for(let i=n-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [p[i],p[j]]=[p[j],p[i]];
+    }
+    if(p.every((v,i)=>v!==i)) return p;
+  }
+  const shift=1+Math.floor(Math.random()*(n-1));
+  return values.map(i=>(i+shift)%n);
+}
+function show(id,msg){$(id).textContent=msg;}
+function makeResultCard(name,url){
+  const card=document.createElement("div"); card.className="result";
+  const title=document.createElement("strong"); title.textContent="Para: "+name;
+  const link=document.createElement("div"); link.className="url"; link.textContent=url;
+  const btn=document.createElement("button"); btn.className="secondary small"; btn.textContent="Copiar enlace";
+  btn.addEventListener("click",async()=>{
+    try{await navigator.clipboard.writeText(url);btn.textContent="¡Copiado!";}
+    catch(e){btn.textContent="No se pudo copiar; selecciona el enlace";}
+  });
+  card.append(title,link,btn); $("results").append(card);
+}
+async function loadTicket(){
+  const params=new URLSearchParams(location.search);
+  const drawId=params.get("draw");
+  const ticketId=params.get("ticket");
+  if(!drawId && !ticketId) return false;
+  $("reveal").classList.remove("hidden");
+  if(!drawId || !ticketId || !/^[a-f0-9]{32}$/.test(drawId) || !/^[a-f0-9]{48}$/.test(ticketId)){
+    $("recipient").textContent="Enlace no válido";
+    $("revealMessage").textContent="Pide que te compartan nuevamente tu enlace personal.";
+    return true;
+  }
+  try{
+    const snap=await db.collection("draws").doc(drawId).collection("tickets").doc(ticketId).get();
+    if(!snap.exists || typeof snap.data().recipient!=="string") throw new Error("not-found");
+    $("recipient").textContent=snap.data().recipient;
+    document.title="Tu intercambio 🎁";
+  }catch(e){
+    $("recipient").textContent="No pudimos encontrar tu asignación";
+    $("revealMessage").textContent="Revisa que el enlace esté completo o pide que te lo reenvíen.";
+  }
+  return true;
+}
+$("login").addEventListener("click",async()=>{
+  show("loginError","");
+  const email=$("email").value.trim(), password=$("password").value;
+  if(!email || !password){show("loginError","Escribe tu correo y contraseña.");return;}
+  $("login").disabled=true;
+  try{await auth.signInWithEmailAndPassword(email,password);}
+  catch(e){show("loginError","No se pudo iniciar sesión. Revisa el correo y la contraseña.");}
+  finally{$("login").disabled=false;}
+});
+$("logout").addEventListener("click",()=>auth.signOut());
+auth.onAuthStateChanged(user=>{
+  if(user && user.uid===ADMIN_UID){
+    $("organizer").classList.remove("hidden");
+    $("loginBox").classList.add("hidden");
+    $("adminBox").classList.remove("hidden");
+    show("adminEmail",user.email||"Organizador");
+  }else{
+    $("organizer").classList.remove("hidden");
+    $("loginBox").classList.remove("hidden");
+    $("adminBox").classList.add("hidden");
+    if(user) auth.signOut();
+  }
+});
+$("draw").addEventListener("click",async()=>{
+  show("adminError","");
+  const names=$("names").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const normalized=names.map(n=>n.toLocaleLowerCase("es"));
+  if(names.length<2){show("adminError","Agrega al menos 2 participantes.");return;}
+  if(new Set(normalized).size!==names.length){show("adminError","Hay nombres repetidos. Usa nombres distintos para identificarlos.");return;}
+  if(names.length>200){show("adminError","Para este sorteo usa máximo 200 participantes.");return;}
+  const btn=$("draw"); btn.disabled=true; btn.textContent="Guardando el sorteo…";
+  try{
+    const user=auth.currentUser;
+    if(!user || user.uid!==ADMIN_UID) throw new Error("unauthorized");
+    const drawId=randomHex(16);
+    const assignment=derangement(names.length);
+    const batch=db.batch();
+    const drawRef=db.collection("draws").doc(drawId);
+    batch.set(drawRef,{createdAt:firebase.firestore.FieldValue.serverTimestamp(),participantCount:names.length,createdBy:user.uid});
+    const links=[];
+    names.forEach((name,i)=>{
+      const ticketId=randomHex(24);
+      const ticketRef=drawRef.collection("tickets").doc(ticketId);
+      batch.set(ticketRef,{participant:name,recipient:names[assignment[i]]});
+      const url=new URL(location.href);
+      url.search=""; url.hash="";
+      url.searchParams.set("draw",drawId);
+      url.searchParams.set("ticket",ticketId);
+      links.push({name,url:url.toString()});
+    });
+    await batch.commit();
+    $("results").innerHTML="";
+    links.forEach(item=>makeResultCard(item.name,item.url));
+    $("output").classList.remove("hidden");
+    $("output").scrollIntoView({behavior:"smooth",block:"start"});
+    $("names").disabled=true;
+    btn.textContent="Sorteo guardado";
+    show("adminError","");
+  }catch(e){
+    show("adminError","No se pudo guardar. Revisa tu conexión y las reglas de Firestore; si ya hiciste clic, no repitas el sorteo sin revisar primero.");
+    btn.disabled=false; btn.textContent="🎲 Hacer el sorteo y crear enlaces";
+  }
+});
+(async()=>{
+  try{
+    const isTicket=await loadTicket();
+    if(!isTicket) $("organizer").classList.remove("hidden");
+  }catch(e){
+    $("invalid").classList.remove("hidden");
+    $("organizer").classList.add("hidden");
+  }
+})();
+</script>
+</body>
+</html>
